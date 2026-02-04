@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Records - Secure Health-Vault</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 22px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .navbar a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .header h2 {
+            color: #333;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .records-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .record-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-left: 4px solid #667eea;
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .record-id {
+            background: #f0f4ff;
+            color: #667eea;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .record-date {
+            color: #888;
+            font-size: 13px;
+        }
+
+        .patient-info {
+            margin-bottom: 15px;
+        }
+
+        .patient-info h3 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 5px;
+        }
+
+        .patient-info p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .record-content {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+
+        .record-field {
+            margin-bottom: 12px;
+        }
+
+        .record-field:last-child {
+            margin-bottom: 0;
+        }
+
+        .record-field label {
+            display: block;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .record-field p {
+            color: #333;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .security-info {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: #28a745;
+        }
+
+        .no-records {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .no-records p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏥 Secure Health-Vault</h1>
+        <div>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h2>📋 Medical Records</h2>
+            <% if (user.role === 'admin' || user.role === 'doctor') { %>
+                <a href="/records/create" class="btn">+ Create New Record</a>
+            <% } %>
+        </div>
+
+        <% if (records.length === 0) { %>
+            <div class="no-records">
+                <h3>No Records Found</h3>
+                <p>There are currently no medical records to display.</p>
+                <% if (user.role === 'admin' || user.role === 'doctor') { %>
+                    <a href="/records/create" class="btn">Create First Record</a>
+                <% } %>
+            </div>
+        <% } else { %>
+            <div class="records-grid">
+                <% records.forEach(record => { %>
+                    <div class="record-card">
+                        <div class="record-header">
+                            <span class="record-id">ID: <%= record.id %></span>
+                            <span class="record-date"><%= new Date(record.created_at).toLocaleDateString() %></span>
+                        </div>
+
+                        <div class="patient-info">
+                            <h3><%= record.patient_name %></h3>
+                            <p>Attending Physician: Dr. <%= record.doctor_name %></p>
+                        </div>
+
+                        <div class="record-content">
+                            <div class="record-field">
+                                <label>Diagnosis</label>
+                                <p><%= record.diagnosis %></p>
+                            </div>
+
+                            <div class="record-field">
+                                <label>Treatment Plan</label>
+                                <p><%= record.treatment %></p>
+                            </div>
+
+                            <% if (record.notes) { %>
+                                <div class="record-field">
+                                    <label>Clinical Notes</label>
+                                    <p><%= record.notes %></p>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <div class="security-info">
+                            <span class="security-badge">
+                                <span>🔒</span>
+                                <span>AES-256 Encrypted</span>
+                            </span>
+                            <span class="security-badge">
+                                <span>✓</span>
+                                <span>Digitally Signed</span>
+                            </span>
+                            <span class="security-badge">
+                                <span>🔐</span>
+                                <span>Hash Verified</span>
+                            </span>
+                        </div>
+                    </div>
+                <% }); %>
+            </div>
+        <% } %>
+    </div>
+</body>
+</html>

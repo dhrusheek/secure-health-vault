@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFA Setup - Secure Health-Vault</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .mfa-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 24px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .step {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .step h3 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+
+        .step p {
+            color: #555;
+            line-height: 1.6;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .qr-code {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .qr-code img {
+            border: 3px solid #667eea;
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+        }
+
+        .secret-code {
+            background: #fff;
+            padding: 12px;
+            border-radius: 6px;
+            border: 2px dashed #667eea;
+            text-align: center;
+            font-family: monospace;
+            font-size: 14px;
+            color: #667eea;
+            margin: 15px 0;
+            word-break: break-all;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 18px;
+            text-align: center;
+            letter-spacing: 3px;
+            font-family: monospace;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .error {
+            background: #fee;
+            border-left: 4px solid #f44;
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            color: #c33;
+            font-size: 14px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button[type="submit"] {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        button[type="submit"]:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .skip-button {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .skip-button:hover {
+            background: #d0d0d0;
+        }
+    </style>
+</head>
+<body>
+    <div class="mfa-container">
+        <h1>🔐 Enable Two-Factor Authentication</h1>
+        <p class="subtitle">Add an extra layer of security to your account</p>
+
+        <% if (locals.error) { %>
+            <div class="error">
+                <%= error %>
+            </div>
+        <% } %>
+
+        <div class="step">
+            <h3>Step 1: Install an Authenticator App</h3>
+            <p>Download and install an authenticator app on your smartphone:</p>
+            <p>• Google Authenticator (iOS/Android)</p>
+            <p>• Microsoft Authenticator (iOS/Android)</p>
+            <p>• Authy (iOS/Android)</p>
+        </div>
+
+        <div class="step">
+            <h3>Step 2: Scan the QR Code</h3>
+            <p>Open your authenticator app and scan this QR code:</p>
+            <div class="qr-code">
+                <img src="<%= qrCode %>" alt="QR Code">
+            </div>
+            <p style="text-align: center; font-size: 13px; color: #888;">
+                Or manually enter this secret key:
+            </p>
+            <div class="secret-code"><%= secret %></div>
+        </div>
+
+        <div class="step">
+            <h3>Step 3: Verify with a Code</h3>
+            <p>Enter the 6-digit code from your authenticator app to complete setup:</p>
+            
+            <form method="POST" action="/mfa-setup">
+                <div class="form-group">
+                    <label for="token">Authentication Code</label>
+                    <input type="text" id="token" name="token" maxlength="6" pattern="[0-9]{6}" required autofocus>
+                </div>
+
+                <div class="button-group">
+                    <a href="/dashboard" class="skip-button" style="text-decoration: none; text-align: center; padding: 14px; display: block;">Skip for Now</a>
+                    <button type="submit">Verify & Enable MFA</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

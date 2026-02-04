@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Demo - Secure Health-Vault</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 22px;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+        }
+
+        .navbar a:hover {
+            text-decoration: underline;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        h2 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .demo-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .demo-section h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .demo-item {
+            margin-bottom: 20px;
+        }
+
+        .demo-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .demo-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .demo-value {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #e0e0e0;
+            font-family: monospace;
+            font-size: 13px;
+            word-break: break-all;
+            color: #555;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .key-info {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+        }
+
+        .key-info p {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🏥 Secure Health-Vault</h1>
+        <div>
+            <a href="/dashboard">Dashboard</a>
+            <a href="/logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>🔐 Cryptographic Operations Demo</h2>
+        <p class="subtitle">Live demonstration of security mechanisms protecting your data</p>
+
+        <div class="demo-section">
+            <h3>1. Symmetric Encryption (AES-256-GCM)</h3>
+            
+            <div class="demo-item">
+                <span class="demo-label">Original Data:</span>
+                <div class="demo-value"><%= demo.original %></div>
+            </div>
+
+            <div class="demo-item">
+                <span class="demo-label">Encrypted Ciphertext (Base64):</span>
+                <div class="demo-value"><%= demo.encrypted.ciphertext %></div>
+            </div>
+
+            <div class="demo-item">
+                <span class="demo-label">Initialization Vector (IV):</span>
+                <div class="demo-value"><%= demo.encrypted.iv %></div>
+            </div>
+
+            <div class="demo-item">
+                <span class="demo-label">Authentication Tag:</span>
+                <div class="demo-value"><%= demo.encrypted.authTag %></div>
+            </div>
+
+            <div class="demo-item">
+                <span class="demo-label">Decrypted Data:</span>
+                <div class="demo-value"><%= demo.decrypted %></div>
+                <span class="status-badge status-success">✓ Decryption Successful</span>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>2. Digital Signatures (RSA-2048)</h3>
+            
+            <div class="demo-item">
+                <span class="demo-label">Data to Sign:</span>
+                <div class="demo-value"><%= demo.original %></div>
+            </div>
+
+            <div class="demo-item">
+                <span class="demo-label">Digital Signature (Base64):</span>
+                <div class="demo-value"><%= demo.signature %></div>
+            </div>
+
+            <div class="demo-item">
+                <span class="demo-label">Signature Verification:</span>
+                <span class="status-badge <%= demo.signatureValid ? 'status-success' : 'status-danger' %>">
+                    <%= demo.signatureValid ? '✓ Valid Signature' : '✗ Invalid Signature' %>
+                </span>
+            </div>
+        </div>
+
+        <div class="demo-section">
+            <h3>3. Key Exchange (RSA)</h3>
+            
+            <div class="demo-item">
+                <span class="demo-label">Encrypted Session Key (Base64):</span>
+                <div class="demo-value"><%= demo.keyExchange.encryptedSessionKey %></div>
+            </div>
+
+            <div class="demo-item">
+                <span class="demo-label">Session Key (Base64):</span>
+                <div class="demo-value"><%= demo.keyExchange.sessionKey %></div>
+            </div>
+
+            <span class="status-badge status-info">🔒 Secure Key Exchange Complete</span>
+        </div>
+
+        <div class="demo-section">
+            <h3>4. Public Key Infrastructure</h3>
+            
+            <div class="demo-item">
+                <span class="demo-label">RSA Public Key (PEM Format):</span>
+                <div class="demo-value"><%= demo.publicKey %></div>
+            </div>
+
+            <div class="key-info">
+                <p><strong>⚠️ Security Note:</strong> The private key is never exposed. It's securely stored server-side and used only for decryption and signing operations.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
